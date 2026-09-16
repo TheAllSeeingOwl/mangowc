@@ -1436,6 +1436,7 @@ void handle_output_frame(struct wl_listener *listener, void *data) {
 	m->frame_serial++;
 	resize_ignore_skip_frame = m->resize_ignore_skip_frame;
 	m->resize_ignore_skip_frame = false;
+	clock_gettime(CLOCK_MONOTONIC, &server.frame_now);
 
 	// Draws layers and fade-out effects.
 	for (i = 0; i < LENGTH(m->layers); i++) {
