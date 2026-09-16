@@ -1719,10 +1719,8 @@ void fadeout_client_animation_next_tick(Client *c) {
 	if (!c)
 		return;
 
-	struct timespec now;
-	clock_gettime(CLOCK_MONOTONIC, &now);
-
-	int32_t passed_time = timespec_to_ms(&now) - c->animation.time_started;
+	int32_t passed_time =
+		timespec_to_ms(&server.frame_now) - c->animation.time_started;
 	double animation_passed =
 		c->animation.duration
 			? (double)passed_time / (double)c->animation.duration
@@ -1823,10 +1821,8 @@ static void client_set_animated_geometry(Client *c, struct wlr_box box) {
 }
 
 void client_animation_next_tick(Client *c) {
-	struct timespec now;
-	clock_gettime(CLOCK_MONOTONIC, &now);
-
-	int32_t passed_time = timespec_to_ms(&now) - c->animation.time_started;
+	int32_t passed_time =
+		timespec_to_ms(&server.frame_now) - c->animation.time_started;
 	double animation_passed =
 		c->animation.duration
 			? (double)passed_time / (double)c->animation.duration
@@ -2401,10 +2397,8 @@ bool client_set_focus_opacity(Client *c) {
 		c->opacity_animation.running = false;
 		client_set_opacity(c, 1);
 	} else if (c->animation.running && c->animation.action == OPEN) {
-		struct timespec now;
-		clock_gettime(CLOCK_MONOTONIC, &now);
-
-		int32_t passed_time = timespec_to_ms(&now) - c->animation.time_started;
+		int32_t passed_time =
+			timespec_to_ms(&server.frame_now) - c->animation.time_started;
 		double linear_progress =
 			c->animation.duration
 				? (double)passed_time / (double)c->animation.duration
@@ -2423,8 +2417,8 @@ bool client_set_focus_opacity(Client *c) {
 							   config.fadein_begin_opacity;
 
 		if (config.animations && c->opacity_animation.running) {
-			int32_t focus_passed =
-				timespec_to_ms(&now) - c->opacity_animation.time_started;
+			int32_t focus_passed = timespec_to_ms(&server.frame_now) -
+								   c->opacity_animation.time_started;
 			double focus_progress =
 				c->opacity_animation.duration
 					? (double)focus_passed /
@@ -2461,11 +2455,8 @@ bool client_set_focus_opacity(Client *c) {
 		client_set_state_colors(c, c->opacity_animation.current_border_color,
 								c->opacity_animation.current_dim_color);
 	} else if (config.animations && c->opacity_animation.running) {
-		struct timespec now;
-		clock_gettime(CLOCK_MONOTONIC, &now);
-
-		int32_t passed_time =
-			timespec_to_ms(&now) - c->opacity_animation.time_started;
+		int32_t passed_time = timespec_to_ms(&server.frame_now) -
+							  c->opacity_animation.time_started;
 		double linear_progress =
 			c->opacity_animation.duration
 				? (double)passed_time / (double)c->opacity_animation.duration
