@@ -1351,7 +1351,12 @@ int32_t spawn(const Arg *arg) {
 	const char *activation_token = xdg_activation_v1_export_token();
 	// wordexp allocates memory, so expand before forking.
 	wordexp_t p = {0};
-	int ret = wordexp(arg->v, &p, 0);
+	/* WRDE_NOCMD: expand words, but do not evaluate $(...) or backticks.
+	 * Upstream now expands in the compositor process rather than the
+	 * forked child, so an unflagged substitution would fork a shell from
+	 * mango itself. spawn is the no-shell variant; spawn_shell exists for
+	 * the rest. A substitution returns WRDE_CMDSUB and is reported below. */
+	int ret = wordexp(arg->v, &p, WRDE_NOCMD);
 	if (ret != 0) {
 		if (ret == WRDE_NOSPACE)
 			wordfree(&p);
