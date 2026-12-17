@@ -2529,9 +2529,14 @@ bool parse_option(Config *config, char *key, char *value, int line_number) {
 		}
 
 	} else if (strncmp(key, "source_optional", 15) == 0) {
-		parse_config_file(config, value, false);
+		/* Propagate the sourced file's result: parse_config()'s return value
+		 * is read in exactly one place, main.c's -p validation path, and
+		 * discarding it here made -p exit 0 whenever every error lived in a
+		 * source'd file. Startup and reload ignore the return, so this
+		 * changes the -p exit status only. */
+		return parse_config_file(config, value, false);
 	} else if (strncmp(key, "source", 6) == 0) {
-		parse_config_file(config, value, true);
+		return parse_config_file(config, value, true);
 	} else {
 		mango_error(false, WLR_ERROR,
 					"Unknown keyword: "
