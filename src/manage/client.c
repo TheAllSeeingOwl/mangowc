@@ -2828,6 +2828,12 @@ void handle_client_unmap(struct wl_listener *listener, void *data) {
 		client_set_monitor(c, NULL, 0, true);
 		if (!wl_list_empty(&c->flink))
 			wl_list_remove(&c->flink);
+		/* client_set_monitor() only focuses c itself, which is a no-op now
+		 * that c is unmapped. Without a next client nothing else takes the
+		 * keyboard away, and a window that hides without destroying its
+		 * surface would keep receiving keys. */
+		if (client_surface(c) == server.seat->keyboard_state.focused_surface)
+			client_focus(client_focus_top(server.selected_monitor), 1, false);
 	}
 
 	if (c->foreign_toplevel) {
