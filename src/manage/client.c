@@ -3116,14 +3116,26 @@ void client_ensure_constraint(Client *c) {
 	}
 }
 
-static void end_xdg_popup_grab(void) {
+/* Closes open popups when the focus moves to c, or away from all windows. The
+ * grab knows whose popups these are; where the pointer is does not tell: it can
+ * be over the menu of a bar while the window below just gets its focus again.
+ */
+static void end_xdg_popup_grab(Client *c, Client *last_focus_client) {
 	if (!server.xdg_shell || !server.seat ||
 		wl_list_empty(&server.xdg_shell->popup_grabs))
 		return;
 
 	struct wlr_xdg_popup_grab *grab =
 		wl_container_of(server.xdg_shell->popup_grabs.next, grab, link);
-	if (grab->seat != server.seat)
+	if (grab->seat != server.seat || wl_list_empty(&grab->popups))
+		return;
+
+	struct wlr_xdg_popup *popup =
+		wl_container_of(grab->popups.next, popup, grab_link);
+	Client *owner = NULL;
+	LayerSurface *owner_layer = NULL;
+	toplevel_from_wlr_surface(popup->base->surface, &owner, &owner_layer);
+	if (c ? c == last_focus_client || c == owner : owner_layer != NULL)
 		return;
 
 	if (server.seat->pointer_state.grab == &grab->pointer_grab)
@@ -3209,13 +3221,7 @@ void client_focus(Client *c, int32_t lift, bool sloppy) {
 
 	last_focus_client =
 		server.selected_monitor ? server.selected_monitor->sel : NULL;
-	struct wlr_surface *focused_surface =
-		server.seat->pointer_state.focused_surface;
-	Client *focused_client = NULL;
-	LayerSurface *focused_layer = NULL;
-	toplevel_from_wlr_surface(focused_surface, &focused_client, &focused_layer);
-	if ((c && focused_layer) || (!focused_layer && (!c || focused_client != c)))
-		end_xdg_popup_grab();
+	end_xdg_popup_grab(c, last_focus_client);
 
 	if (c && !c->iskilling && !client_is_unmanaged(c) && c->mon) {
 
