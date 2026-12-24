@@ -183,6 +183,23 @@ executable('mmsg',
   ],
 )
 
+# build mango-session (saves the open windows and brings them back)
+
+executable('mango-session',
+  'mango-session/mango-session.c',
+
+  dependencies: [
+    cjson_dep,
+  ],
+
+  install: true,
+
+  c_args: [
+    '-g',
+    '-O2',
+  ],
+)
+
 # build mangonag (layer-shell nag/notification client)
 
 mangonag_proto_h = custom_target('mangonag-layer-shell-client-proto',
@@ -273,6 +290,19 @@ install_data(
     input : 'mangonag/mangonag.1.in',
     output : 'mangonag.1',
     configuration : mangonag_man_conf,
+  ),
+  install_dir : join_paths(mandir, 'man1'),
+)
+
+# generate the mango-session man page at build time so the version always
+# matches the project version
+mango_session_man_conf = configuration_data()
+mango_session_man_conf.set('VERSION', meson.project_version())
+install_data(
+  configure_file(
+    input : 'mango-session/mango-session.1.in',
+    output : 'mango-session.1',
+    configuration : mango_session_man_conf,
   ),
   install_dir : join_paths(mandir, 'man1'),
 )

@@ -1,0 +1,90 @@
+.TH "mango\-session" "1" "2026-12-24" "mango @VERSION@" "mango manual"
+.SH NAME
+mango\-session \- bring the open windows back after a restart or crash of mango
+.SH SYNOPSIS
+\fBmango\-session\fR start | watch | save | restore [\fIfile\fR] | show
+.SH DESCRIPTION
+Saves which windows are open, where they are and how they are tiled, and opens
+them again. It runs next to \fBmango\fR(1) and only uses its IPC socket.
+.PP
+To use it, add this line to the mango config:
+.PP
+.RS
+exec_once=mango\-session start
+.RE
+.SH COMMANDS
+.TP
+\fBstart\fR
+Bring the last session back, then keep saving. Started twice in the same mango
+session, it opens nothing again.
+.TP
+\fBwatch\fR
+Only keep saving.
+.TP
+\fBsave\fR
+Save once.
+.TP
+\fBrestore\fR [\fIfile\fR]
+Bring a session back now, for example \fIsession.prev.json\fR.
+.TP
+\fBshow\fR
+List what is saved.
+.SH WHAT COMES BACK
+Monitor, tag, layout, order and size of the windows, groups, scroller stacks,
+floating, fullscreen, maximized and minimized windows, the shown tags and the
+focus.
+.PP
+A \fBfoot\fR(1) terminal opens in the folder its shell was in. If Claude Code was
+running in it, the same conversation is resumed with the same model, permission
+mode, tool and directory options. System prompts, settings given as text and
+unknown options are not kept. Other programs in a terminal
+are started again only if they are listed as \fBprogram\fR below; what was on the
+screen is lost.
+.PP
+Applications are started through their desktop file, except those that are not in
+the menu, which are helpers or need a file to open. Tabs and documents are up
+to the application.
+.PP
+Not saved: named scratchpads, swallowed windows, windows of the special
+workspace (these open on the current tag).
+.PP
+With \fBstart\fR the windows open on their tags without these being shown. Only
+a tag that uses dwindle, groups, scroller stacks, fullscreen or maximized
+windows, windows resized against each other, or a layout other than tile,
+right_tile, vertical_tile, scroller, vertical_scroller and monocle is shown for
+a moment. \fBrestore\fR shows every tag it has to arrange, and does not set the
+layouts of empty tags.
+.PP
+Which window of a background tag has the focus can differ if the shown tag was
+empty, if it uses a scroller layout and an application opens late, or if the
+windows took more than 3 seconds to open.
+.PP
+A closed window is forgotten after 12 seconds, so windows that close during a
+shutdown are kept.
+.SH CONFIGURATION
+\fI~/.config/mango\-session.conf\fR, all lines are optional and can be repeated:
+.TP
+\fBignore=\fR\fIappid\fR
+Do not bring this application back.
+.TP
+\fBprogram=\fR\fIname\fR
+Start this program again in a terminal, without arguments, for example
+\fBprogram=btop\fR.
+.TP
+\fBcommand=\fR\fIappid\fR|\fIcommand\fR
+How to start an application that has no matching desktop file.
+.SH FILES
+.TP
+\fI~/.local/state/mango/session.json\fR
+The saved session, readable only by the user. It holds folders and application
+names, the options of Claude Code, and window titles only for applications with
+several windows.
+.TP
+\fI~/.local/state/mango/session.prev.json\fR
+The session as it was before the last restore.
+.SH ENVIRONMENT
+.TP
+\fBMANGO_SESSION_DEBUG\fR
+If set, print every command sent to mango.
+.SH SEE ALSO
+\fBmango\fR(1), \fBmmsg\fR(1)
